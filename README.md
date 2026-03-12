@@ -1,0 +1,2 @@
+# AI-Driven-Risk-Scoring-System-for-Dynamic-Cyber-Insurance-Pricing-
+AI-Driven Risk Scoring System for Dynamic Cyber Insurance Pricing uses machine learning to analyze cybersecurity factors such as vulnerabilities, past incidents, firewall protection, authentication, and encryption. Built with Python and Flask, the system predicts cyber risk scores to enable dynamic, privacy-preserving, and fair insurance pricing.
