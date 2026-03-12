@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Assessment - Cyber Insurance Risk Scoring</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin: 30px auto;
+            max-width: 900px;
+        }
+        .form-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        .form-section h4 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .form-section h4 i {
+            margin-right: 10px;
+            font-size: 24px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            padding: 10px 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+        .info-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .page-header h2 {
+            color: #333;
+            font-weight: 700;
+        }
+        .page-header p {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-shield-check"></i> Cyber Risk Assessment
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text text-white me-3">
+                    <i class="bi bi-person-circle"></i> {{ user }}
+                </span>
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <div class="page-header">
+                <h2><i class="bi bi-clipboard-data"></i> Company Risk Assessment</h2>
+                <p>Complete the form below to assess cybersecurity risk and funding eligibility</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('assess') }}" class="needs-validation" novalidate>
+                
+                <!-- Company Information -->
+                <div class="form-section">
+                    <h4><i class="bi bi-building"></i> Company Information</h4>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="company_name" class="form-label">Company Name *</label>
+                            <input type="text" class="form-control" id="company_name" 
+                                   name="company_name" required>
+                            <div class="invalid-feedback">Please provide company name.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="industry" class="form-label">Industry *</label>
+                            <select class="form-select" id="industry" name="industry" required>
+                                <option value="">Select Industry</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="finance">Financial Services</option>
+                                <option value="retail">Retail</option>
+                                <option value="technology">Technology</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="education">Education</option>
+                                <option value="government">Government</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <div class="invalid-feedback">Please select an industry.</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="employee_count" class="form-label">Employee Count *</label>
+                            <input type="number" class="form-control" id="employee_count" 
+                                   name="employee_count" min="1" required>
+                            <div class="info-text">Total number of employees</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="annual_revenue" class="form-label">Annual Revenue (USD) *</label>
+                            <input type="number" class="form-control" id="annual_revenue" 
+                                   name="annual_revenue" min="0" step="0.01" required>
+                            <div class="info-text">Annual revenue in US dollars</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Posture -->
+                <div class="form-section">
+                    <h4><i class="bi bi-shield-lock"></i> Security Posture</h4>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Multi-Factor Authentication (MFA)</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="mfa_enabled" 
+                                       id="mfa_yes" value="1" required>
+                                <label class="form-check-label" for="mfa_yes">
+                                    Enabled
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="mfa_enabled" 
+                                       id="mfa_no" value="0">
+                                <label class="form-check-label" for="mfa_no">
+                                    Not Enabled
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Security Awareness Training</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="security_training" 
+                                       id="training_yes" value="1" required>
+                                <label class="form-check-label" for="training_yes">
+                                    Conducted Regularly
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="security_training" 
+                                       id="training_no" value="0">
+                                <label class="form-check-label" for="training_no">
+                                    Not Conducted
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Incident Response Plan</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="incident_response_plan" 
+                                       id="ir_yes" value="1" required>
+                                <label class="form-check-label" for="ir_yes">
+                                    Documented & Tested
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="incident_response_plan" 
+                                       id="ir_no" value="0">
+                                <label class="form-check-label" for="ir_no">
+                                    Not Available
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Data Encryption</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="data_encryption" 
+                                       id="encrypt_yes" value="1" required>
+                                <label class="form-check-label" for="encrypt_yes">
+                                    Implemented
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="data_encryption" 
+                                       id="encrypt_no" value="0">
+                                <label class="form-check-label" for="encrypt_no">
+                                    Not Implemented
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Regular Backups</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="regular_backups" 
+                                       id="backup_yes" value="1" required>
+                                <label class="form-check-label" for="backup_yes">
+                                    Daily/Weekly Backups
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="regular_backups" 
+                                       id="backup_no" value="0">
+                                <label class="form-check-label" for="backup_no">
+                                    No Regular Backups
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vulnerability Metrics -->
+                <div class="form-section">
+                    <h4><i class="bi bi-bug"></i> Vulnerability Metrics</h4>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="critical_vulnerabilities" class="form-label">Critical Vulnerabilities</label>
+                            <input type="number" class="form-control" id="critical_vulnerabilities" 
+                                   name="critical_vulnerabilities" min="0" value="0" required>
+                            <div class="info-text">CVSS Score 9.0-10.0</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="high_vulnerabilities" class="form-label">High Vulnerabilities</label>
+                            <input type="number" class="form-control" id="high_vulnerabilities" 
+                                   name="high_vulnerabilities" min="0" value="0" required>
+                            <div class="info-text">CVSS Score 7.0-8.9</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="patch_frequency_days" class="form-label">Patch Frequency (Days)</label>
+                            <select class="form-select" id="patch_frequency_days" name="patch_frequency_days" required>
+                                <option value="7">Weekly (7 days)</option>
+                                <option value="14">Bi-weekly (14 days)</option>
+                                <option value="30" selected>Monthly (30 days)</option>
+                                <option value="60">Every 2 Months (60 days)</option>
+                                <option value="90">Quarterly (90 days)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Incident History -->
+                <div class="form-section">
+                    <h4><i class="bi bi-exclamation-triangle"></i> Incident History</h4>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="past_incidents" class="form-label">Past Security Incidents</label>
+                            <input type="number" class="form-control" id="past_incidents" 
+                                   name="past_incidents" min="0" value="0" required>
+                            <div class="info-text">In the last 3 years</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Data Breach Occurred?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="data_breach_occurred" 
+                                       id="breach_yes" value="1" required>
+                                <label class="form-check-label" for="breach_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="data_breach_occurred" 
+                                       id="breach_no" value="0" checked>
+                                <label class="form-check-label" for="breach_no">No</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Ransomware Attack?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="ransomware_attack" 
+                                       id="ransomware_yes" value="1" required>
+                                <label class="form-check-label" for="ransomware_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="ransomware_attack" 
+                                       id="ransomware_no" value="0" checked>
+                                <label class="form-check-label" for="ransomware_no">No</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compliance & Certifications -->
+                <div class="form-section">
+                    <h4><i class="bi bi-award"></i> Compliance & Certifications</h4>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">ISO 27001 Certified</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="iso27001_certified" 
+                                       id="iso_yes" value="1" required>
+                                <label class="form-check-label" for="iso_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="iso27001_certified" 
+                                       id="iso_no" value="0" checked>
+                                <label class="form-check-label" for="iso_no">No</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">SOC 2 Certified</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="soc2_certified" 
+                                       id="soc2_yes" value="1" required>
+                                <label class="form-check-label" for="soc2_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="soc2_certified" 
+                                       id="soc2_no" value="0" checked>
+                                <label class="form-check-label" for="soc2_no">No</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Existing Cyber Insurance</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cyber_insurance_existing" 
+                                       id="insurance_yes" value="1" required>
+                                <label class="form-check-label" for="insurance_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cyber_insurance_existing" 
+                                       id="insurance_no" value="0" checked>
+                                <label class="form-check-label" for="insurance_no">No</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                    <button type="submit" class="btn btn-submit">
+                        <i class="bi bi-calculator"></i> Calculate Risk Score
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+            var forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+</body>
+</html>
